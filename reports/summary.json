@@ -1,15 +1,26 @@
 {
   "data_quality": {
-    "seasons": "2010-2025",
-    "games_parsed": 37960,
-    "plate_appearances_parsed": 2875337,
-    "regular_season_score_reconstruction_match": 0.999276972926653,
+    "seasons": "2008-2025",
+    "games_parsed": 42880,
+    "plate_appearances_parsed": 3254827,
+    "regular_season_score_reconstruction_match": 0.99924172412976,
     "odds": {
-      "regular_and_post_games_in_odds_seasons": 25608,
-      "games_matched_both_teams": 23213,
-      "dropped_unrealistic_margin": 34,
-      "games_with_valid_closing_odds": 23179,
-      "median_overround": 1.0257440016476163
+      "2011_2021": {
+        "source": "SportsBookReview archive",
+        "games_in_seasons": 25608,
+        "games_matched": 23213,
+        "dropped_unrealistic_margin": 34,
+        "games_with_valid_closing_odds": 23179,
+        "median_overround": 1.0257440016476163
+      },
+      "2022_2025": {
+        "source": "ESPN odds API (median across books)",
+        "games_in_seasons": 9890,
+        "games_matched": 9696,
+        "dropped_unrealistic_margin": 5,
+        "games_with_valid_closing_odds": 9691,
+        "median_overround": 1.0414904355134116
+      }
     }
   },
   "model_comparison": [
@@ -27,34 +38,84 @@
       "sample": "All games 2015-2025",
       "model": "Elo only",
       "games": 25193,
-      "log_loss": 0.6787785779439114,
-      "brier": 0.2429109653313305,
+      "log_loss": 0.6787880546902303,
+      "brier": 0.24291554856589895,
       "accuracy": 0.568292779740404,
-      "auc": 0.5881967256080514,
-      "ece": 0.004047465695340174
+      "auc": 0.588198726110456,
+      "ece": 0.004419289295430288
     },
     {
       "sample": "All games 2015-2025",
       "model": "This model (logistic)",
       "games": 25193,
-      "log_loss": 0.6750277424616935,
-      "brier": 0.24109739254116405,
-      "accuracy": 0.5773826062795221,
-      "auc": 0.6002466948661537,
-      "ece": 0.003382086333545619
+      "log_loss": 0.6747298826284301,
+      "brier": 0.24095457251287644,
+      "accuracy": 0.5785734132497122,
+      "auc": 0.6011003839445248,
+      "ece": 0.0030174797700678025
     },
     {
       "sample": "All games 2015-2025",
       "model": "Gradient boosting",
       "games": 25193,
-      "log_loss": 0.676653744591289,
-      "brier": 0.2418668439569059,
-      "accuracy": 0.5748819116421228,
-      "auc": 0.5963799706154052,
-      "ece": 0.005683521771788266
+      "log_loss": 0.6762649477754422,
+      "brier": 0.24167987771577124,
+      "accuracy": 0.5737704918032787,
+      "auc": 0.5972032881422373,
+      "ece": 0.0038945598630462015
     },
     {
-      "sample": "Games with odds 2015-2021",
+      "sample": "Games with odds 2015-2025",
+      "model": "Home field only",
+      "games": 23794,
+      "log_loss": 0.6910989810427796,
+      "brier": 0.24897656868490506,
+      "accuracy": 0.5321509624275027,
+      "auc": 0.4941809236733188,
+      "ece": 0.0011503490461290955
+    },
+    {
+      "sample": "Games with odds 2015-2025",
+      "model": "Elo only",
+      "games": 23794,
+      "log_loss": 0.6787858377453913,
+      "brier": 0.2429157166750743,
+      "accuracy": 0.5681264184248129,
+      "auc": 0.5886991900811689,
+      "ece": 0.003845985034771355
+    },
+    {
+      "sample": "Games with odds 2015-2025",
+      "model": "This model (logistic)",
+      "games": 23794,
+      "log_loss": 0.6745522845111577,
+      "brier": 0.24087431599158549,
+      "accuracy": 0.578339077078255,
+      "auc": 0.6019475488435241,
+      "ece": 0.002919270124632609
+    },
+    {
+      "sample": "Games with odds 2015-2025",
+      "model": "Gradient boosting",
+      "games": 23794,
+      "log_loss": 0.6761930535606291,
+      "brier": 0.2416487755048373,
+      "accuracy": 0.573169706648735,
+      "auc": 0.5978306061811187,
+      "ece": 0.005246046257874924
+    },
+    {
+      "sample": "Games with odds 2015-2025",
+      "model": "Market closing line (no-vig)",
+      "games": 23794,
+      "log_loss": 0.6717918223014885,
+      "brier": 0.2395479708892473,
+      "accuracy": 0.5821215432461965,
+      "auc": 0.6100411395585932,
+      "ece": 0.0040444508165585775
+    },
+    {
+      "sample": "Games with odds 2015-2021 (SBR)",
       "model": "Home field only",
       "games": 14107,
       "log_loss": 0.6909090234656153,
@@ -64,46 +125,163 @@
       "ece": 0.0003632194842188019
     },
     {
-      "sample": "Games with odds 2015-2021",
+      "sample": "Games with odds 2015-2021 (SBR)",
       "model": "Elo only",
       "games": 14107,
-      "log_loss": 0.6785958290986863,
-      "brier": 0.24281880726122745,
-      "accuracy": 0.5674487842914865,
-      "auc": 0.589163933850297,
-      "ece": 0.00602347887317243
+      "log_loss": 0.6786171503982256,
+      "brier": 0.24282899484682133,
+      "accuracy": 0.5670943503225349,
+      "auc": 0.5891865474767028,
+      "ece": 0.006246482224608908
     },
     {
-      "sample": "Games with odds 2015-2021",
+      "sample": "Games with odds 2015-2021 (SBR)",
       "model": "This model (logistic)",
       "games": 14107,
-      "log_loss": 0.6737946827819739,
-      "brier": 0.24050616467976496,
-      "accuracy": 0.5785780109165662,
-      "auc": 0.6034778142153294,
-      "ece": 0.004096003325086549
+      "log_loss": 0.6738282166453099,
+      "brier": 0.2405254584311227,
+      "accuracy": 0.5818388034309209,
+      "auc": 0.6029946498582812,
+      "ece": 0.008175237349449754
     },
     {
-      "sample": "Games with odds 2015-2021",
+      "sample": "Games with odds 2015-2021 (SBR)",
       "model": "Gradient boosting",
       "games": 14107,
-      "log_loss": 0.6758750217396186,
-      "brier": 0.24147773939741832,
-      "accuracy": 0.5795704260296307,
-      "auc": 0.5996595841596393,
-      "ece": 0.012294559499382646
+      "log_loss": 0.6759103216597777,
+      "brier": 0.24150655264458193,
+      "accuracy": 0.5770185014531792,
+      "auc": 0.598114962427056,
+      "ece": 0.009514982527632795
     },
     {
-      "sample": "Games with odds 2015-2021",
+      "sample": "Games with odds 2015-2021 (SBR)",
       "model": "Market closing line (no-vig)",
       "games": 14107,
-      "log_loss": 0.6711398944498463,
-      "brier": 0.2392302073300188,
+      "log_loss": 0.6711172126596625,
+      "brier": 0.2392213912919812,
       "accuracy": 0.5856666902955979,
-      "auc": 0.611268905092629,
-      "ece": 0.004124993864625097
+      "auc": 0.6112593548736202,
+      "ece": 0.005171567003353105
+    },
+    {
+      "sample": "Games with odds 2022-2025 (ESPN)",
+      "model": "Home field only",
+      "games": 9687,
+      "log_loss": 0.6913756127699455,
+      "brier": 0.24911467646709,
+      "accuracy": 0.530091875709714,
+      "auc": 0.496326897835763,
+      "ece": 0.00335453106921324
+    },
+    {
+      "sample": "Games with odds 2022-2025 (ESPN)",
+      "model": "Elo only",
+      "games": 9687,
+      "log_loss": 0.6790314940276732,
+      "brier": 0.243042008079138,
+      "accuracy": 0.5696294002271085,
+      "auc": 0.5883503062308872,
+      "ece": 0.005018592228393202
+    },
+    {
+      "sample": "Games with odds 2022-2025 (ESPN)",
+      "model": "This model (logistic)",
+      "games": 9687,
+      "log_loss": 0.6756067312318675,
+      "brier": 0.24138235084297888,
+      "accuracy": 0.5732424899349644,
+      "auc": 0.600558685269259,
+      "ece": 0.006353916300004247
+    },
+    {
+      "sample": "Games with odds 2022-2025 (ESPN)",
+      "model": "Gradient boosting",
+      "games": 9687,
+      "log_loss": 0.6766047908296815,
+      "brier": 0.24185589204139377,
+      "accuracy": 0.5675647775369052,
+      "auc": 0.5977982221667011,
+      "ece": 0.008504985302661788
+    },
+    {
+      "sample": "Games with odds 2022-2025 (ESPN)",
+      "model": "Market closing line (no-vig)",
+      "games": 9687,
+      "log_loss": 0.6727742439198677,
+      "brier": 0.24002356275242817,
+      "accuracy": 0.5769588107773305,
+      "auc": 0.6081727667562798,
+      "ece": 0.00743735209372841
     }
   ],
+  "experiments": [
+    {
+      "variant": "v4.0 baseline",
+      "change": "one-year windows, 9 features, equal season weights",
+      "log_loss_selection_2015_2019": 0.6751270705989115,
+      "log_loss_confirmation_2020_2025": 0.6749374307400157,
+      "selection_change_vs_v40": 0.0,
+      "adopted": NaN
+    },
+    {
+      "variant": "Three-year player weights",
+      "change": "Marcel 5/4/3 weights over three years",
+      "log_loss_selection_2015_2019": 0.6746274356550603,
+      "log_loss_confirmation_2020_2025": 0.674908232838165,
+      "selection_change_vs_v40": -0.0004996349438511,
+      "adopted": true
+    },
+    {
+      "variant": "Drop low-value features",
+      "change": "remove platoon, starter rest, bullpen workload",
+      "log_loss_selection_2015_2019": 0.6750507520399618,
+      "log_loss_confirmation_2020_2025": 0.6748277639778392,
+      "selection_change_vs_v40": -7.631855894973949e-05,
+      "adopted": true
+    },
+    {
+      "variant": "Recency-weighted training 0.85",
+      "change": "season weight 0.85 ** age",
+      "log_loss_selection_2015_2019": 0.6751934933316652,
+      "log_loss_confirmation_2020_2025": 0.6748782842374036,
+      "selection_change_vs_v40": 6.642273275370147e-05,
+      "adopted": false
+    },
+    {
+      "variant": "Recency-weighted training 0.70",
+      "change": "season weight 0.70 ** age",
+      "log_loss_selection_2015_2019": 0.6753088420846496,
+      "log_loss_confirmation_2020_2025": 0.6749007617903213,
+      "selection_change_vs_v40": 0.000181771485738,
+      "adopted": false
+    },
+    {
+      "variant": "v4.1 (all adopted changes)",
+      "change": "combination of adopted changes",
+      "log_loss_selection_2015_2019": 0.6746403680241075,
+      "log_loss_confirmation_2020_2025": 0.6748132287804081,
+      "selection_change_vs_v40": -0.0004867025748039,
+      "adopted": NaN
+    }
+  ],
+  "settings": {
+    "player_year_weights": [
+      1.0,
+      0.8,
+      0.6
+    ],
+    "features": [
+      "elo_diff",
+      "lineup_woba_diff",
+      "sp_fip_diff",
+      "sp_kbb_diff",
+      "sp_depth_diff",
+      "bullpen_fip_diff"
+    ],
+    "train_decay": 1.0,
+    "devig_method": "shin"
+  },
   "blend_alpha_by_season": [
     {
       "season": 2015,
@@ -132,59 +310,75 @@
     {
       "season": 2021,
       "alpha": 0.0
+    },
+    {
+      "season": 2022,
+      "alpha": 0.0
+    },
+    {
+      "season": 2023,
+      "alpha": 0.0
+    },
+    {
+      "season": 2024,
+      "alpha": 0.0
+    },
+    {
+      "season": 2025,
+      "alpha": 0.0
     }
   ],
   "blend_scores": {
     "market": {
-      "games": 14107,
-      "log_loss": 0.6711398944498463,
-      "brier": 0.2392302073300188,
-      "accuracy": 0.5856666902955979,
-      "auc": 0.611268905092629
+      "games": 23794,
+      "log_loss": 0.6717918223014885,
+      "brier": 0.2395479708892473,
+      "accuracy": 0.5821215432461965,
+      "auc": 0.6100411395585932
     },
     "model": {
-      "games": 14107,
-      "log_loss": 0.6737946827819739,
-      "brier": 0.24050616467976496,
-      "accuracy": 0.5785780109165662,
-      "auc": 0.6034778142153294
+      "games": 23794,
+      "log_loss": 0.6745522845111577,
+      "brier": 0.24087431599158549,
+      "accuracy": 0.578339077078255,
+      "auc": 0.6019475488435241
     },
     "blend_then_calibrated": {
-      "games": 14107,
-      "log_loss": 0.6712475882164542,
-      "brier": 0.23928700491096982,
-      "accuracy": 0.5841780676260013,
-      "auc": 0.6112033760528965
+      "games": 23794,
+      "log_loss": 0.6718653558611346,
+      "brier": 0.23958387935636102,
+      "accuracy": 0.5813230226107422,
+      "auc": 0.6099690341595488
     }
   },
   "opening_line_scores": {
     "opening_line_novig": {
-      "games": 14100,
-      "log_loss": 0.673070731714848,
-      "brier": 0.24014470324429696,
-      "accuracy": 0.5795744680851064,
-      "auc": 0.6053754000984359
+      "games": 18911,
+      "log_loss": 0.6743276279043966,
+      "brier": 0.24077180544686613,
+      "accuracy": 0.5748506160435726,
+      "auc": 0.6010169426782364
     },
     "closing_line_novig": {
-      "games": 14100,
-      "log_loss": 0.6711010192036371,
-      "brier": 0.23921225807356367,
-      "accuracy": 0.5856737588652482,
-      "auc": 0.6113688932641823
+      "games": 18911,
+      "log_loss": 0.6721001268554634,
+      "brier": 0.23971443251465438,
+      "accuracy": 0.5802443022579451,
+      "auc": 0.6077869697373129
     },
     "full_model": {
-      "games": 14100,
-      "log_loss": 0.673761792331351,
-      "brier": 0.24049103829316798,
-      "accuracy": 0.5785106382978723,
-      "auc": 0.6035383649854933
+      "games": 18911,
+      "log_loss": 0.6747240859695899,
+      "brier": 0.24097757047023236,
+      "accuracy": 0.5779704933636508,
+      "auc": 0.5995678299766484
     },
     "open_time_model": {
-      "games": 14100,
-      "log_loss": 0.6743707348821106,
-      "brier": 0.2407840088956352,
-      "accuracy": 0.5831205673758866,
-      "auc": 0.6018362489021344
+      "games": 18911,
+      "log_loss": 0.6753222053791695,
+      "brier": 0.24125482060650844,
+      "accuracy": 0.5761725979588599,
+      "auc": 0.5982365256527573
     }
   },
   "case_study": {
@@ -193,31 +387,28 @@
     "matchup": "LAN @ PHI",
     "starters": "snelb001 (away) vs luzaj001 (home)",
     "trained_through": 2025,
-    "intercept_home_field": 0.13621955554266243,
+    "intercept_home_field": 0.13617625037325082,
     "contributions": {
-      "Team strength (Elo, incl. home field)": -0.023541960405040595,
-      "Starting lineup quality (wOBA)": 0.02977846976685729,
-      "Platoon advantage vs opposing starter": -6.978014814106166e-05,
-      "Starting pitcher FIP-type rate": 0.0016797282286561818,
-      "Starting pitcher K-BB%": 0.05761048799980501,
-      "Starter depth (batters faced per start)": 0.011482849619007345,
-      "Starter days of rest": -0.027639072292281377,
-      "Bullpen quality, last 40 games": -0.05740075817536641,
-      "Bullpen workload, last 3 days": 6.99983020556536e-05
+      "Team strength (Elo, incl. home field)": -0.0203202850675911,
+      "Starting lineup quality (wOBA)": 0.020878164801621524,
+      "Starting pitcher FIP-type rate": -0.024440801918617427,
+      "Starting pitcher K-BB%": -0.003828075130082732,
+      "Starter depth (batters faced per start)": 0.01559668153308612,
+      "Bullpen quality, last 40 games": -0.06180253315420436
     },
-    "p_home": 0.5320035665831047,
-    "p_away": 0.46799643341689534,
+    "p_home": 0.5155598245585032,
+    "p_away": 0.48444017544149676,
     "final_score": "LAN 4, PHI 3",
     "home_odds": 109,
     "away_odds": -132,
-    "p_home_market_novig": 0.45680081909112397,
-    "ev_home": 0.11188745415868862,
-    "ev_away": -0.1774608139945476,
+    "p_home_market_novig": 0.45475169114006975,
+    "ev_home": 0.07752003332727175,
+    "ev_away": -0.14855969164827842,
     "decision": "Bet home (2.5% of bankroll)",
     "blend_alpha": 0.0,
-    "p_home_final": 0.44964913434967063,
-    "ev_home_final": -0.0602333092091884,
-    "ev_away_final": -0.03271666037214849,
+    "p_home_final": 0.4501036721745554,
+    "ev_home_final": -0.05928332515517931,
+    "ev_away_final": -0.03351554503406706,
     "decision_final": "No bet"
   }
 }

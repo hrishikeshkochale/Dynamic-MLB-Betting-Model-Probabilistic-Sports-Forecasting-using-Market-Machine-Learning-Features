@@ -4,23 +4,20 @@ Model trained on regular seasons 2011 to 2025
 
 Contribution to home log-odds (positive favours the home team):
   Baseline: average matchup at home             +0.136
-  Starting pitcher K-BB%                        +0.058
-  Bullpen quality, last 40 games                -0.057
-  Starting lineup quality (wOBA)                +0.030
-  Starter days of rest                          -0.028
-  Team strength (Elo, incl. home field)         -0.024
-  Starter depth (batters faced per start)       +0.011
-  Starting pitcher FIP-type rate                +0.002
-  Bullpen workload, last 3 days                 +0.000
-  Platoon advantage vs opposing starter         -0.000
+  Bullpen quality, last 40 games                -0.062
+  Starting pitcher FIP-type rate                -0.024
+  Starting lineup quality (wOBA)                +0.021
+  Team strength (Elo, incl. home field)         -0.020
+  Starter depth (batters faced per start)       +0.016
+  Starting pitcher K-BB%                        -0.004
 
-Model: home 53.2%  away 46.8%
-Market (no-vig): home 45.7%  away 54.3%
-EV per $1: home +0.112  away -0.177
+Model: home 51.6%  away 48.4%
+Market (no-vig): home 45.5%  away 54.5%
+EV per $1: home +0.078  away -0.149
 Model-only decision: Bet home (2.5% of bankroll)
 Actual result: LAN 4, PHI 3
 
-Production rule (blend weight alpha = 0.00, learned on 16362 earlier games, then calibrated):
+Production rule (blend weight alpha = 0.00, learned on 25819 earlier games, then calibrated):
 Final: home 45.0%  away 55.0%
-EV per $1: home -0.060  away -0.033
+EV per $1: home -0.059  away -0.034
 Decision: No bet

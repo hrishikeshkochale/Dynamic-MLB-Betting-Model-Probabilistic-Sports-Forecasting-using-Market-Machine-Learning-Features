@@ -26,20 +26,32 @@ ODDS_URL = (
     "https://raw.githubusercontent.com/FinnedAI/sportsbookreview-scraper/"
     "main/data/mlb_archive_10Y.json"
 )
+# 2022-2025 sportsbook lines captured from ESPN's public odds API and
+# published in the JMerchen/mlb_metrics repository (one row per game and book).
+ESPN_ODDS_URL = (
+    "https://raw.githubusercontent.com/JMerchen/mlb_metrics/main/"
+    "data/raw/market_odds/espn_mlb_odds_{season}.parquet"
+)
+ESPN_ODDS_SEASONS = range(2022, 2026)
 
 # ---------------------------------------------------------------------------
 # Seasons
 # ---------------------------------------------------------------------------
-FIRST_SEASON = 2010          # first season parsed (used only to warm up rolling stats)
+FIRST_SEASON = 2008          # first season parsed (warms up Elo and three-year player stats)
 LAST_SEASON = 2025           # last completed season in the Retrosheet mirror
 FIRST_MODEL_SEASON = 2011    # first season with a full year of prior data
 FIRST_TEST_SEASON = 2015     # walk-forward evaluation starts here (4 training seasons)
-ODDS_SEASONS = range(2011, 2022)  # seasons covered by the closing-odds archive
+SBR_ODDS_SEASONS = range(2011, 2022)  # SportsBookReview archive
+ODDS_SEASONS = range(2011, 2026)      # all seasons with closing odds
 
 # ---------------------------------------------------------------------------
 # Feature engineering
 # ---------------------------------------------------------------------------
-ROLLING_DAYS = 365           # look-back window for player rate stats (calendar days)
+ROLLING_DAYS = 365           # length of one "year" in player look-backs (calendar days)
+# Weights for the last three 365-day years of player stats, Marcel style (5/4/3).
+# (1.0, 0.0, 0.0) reproduces v4.0's single-year window.
+PLAYER_YEAR_WEIGHTS = (1.0, 0.8, 0.6)
+V40_YEAR_WEIGHTS = (1.0,)
 BULLPEN_DAYS = 60            # look-back window for bullpen quality
 FATIGUE_DAYS = 3             # look-back window for bullpen workload
 
@@ -63,7 +75,7 @@ ELO_MEAN = 1500.0
 # ---------------------------------------------------------------------------
 # Modeling
 # ---------------------------------------------------------------------------
-FEATURES = [
+ALL_FEATURES = [
     "elo_diff",
     "lineup_woba_diff",
     "platoon_adv_diff",
@@ -74,6 +86,13 @@ FEATURES = [
     "bullpen_fip_diff",
     "bullpen_fatigue_diff",
 ]
+# Settings chosen by `experiments.py` on 2015-2019 only, then checked on
+# 2020-2025 (reports/experiments.csv). The pipeline re-runs the experiment and
+# warns if its choice ever differs from what is written here.
+LOW_VALUE_FEATURES = ["platoon_adv_diff", "sp_rest_diff", "bullpen_fatigue_diff"]
+FEATURES = [f for f in ALL_FEATURES if f not in LOW_VALUE_FEATURES]
+TRAIN_DECAY = 1.0            # recency-weighted training was tested and not adopted
+DEVIG_METHOD = "shin"        # multiplicative, power or shin
 RANDOM_STATE = 42
 
 # ---------------------------------------------------------------------------

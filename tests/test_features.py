@@ -57,3 +57,26 @@ def test_no_future_information_leaks_into_features():
     # Sanity check that the scramble did change later features.
     later = base.index[base["date"] > cutoff + pd.Timedelta(days=7)]
     assert not np.allclose(base.loc[later, "sp_fip_diff"], changed.loc[later, "sp_fip_diff"])
+
+
+def test_weighted_trailing_sum_applies_year_weights():
+    daily = pd.DataFrame({
+        "pid": ["a", "a", "a"],
+        "date": pd.to_datetime(["2024-06-01", "2023-06-01", "2022-06-01"]),
+        "x": [1.0, 1.0, 1.0],
+    })
+    q = pd.DataFrame({"pid": ["a"], "date": pd.to_datetime(["2025-03-01"])})
+    weighted, last_year = F.weighted_trailing_sum(daily, q, "pid", ["x"], (1.0, 0.8, 0.6))
+    # 2024-06 is in year 1, 2023-06 in year 2, 2022-06 in year 3 counting back from 2025-03-01
+    assert weighted["x"].iloc[0] == pytest.approx(1.0 + 0.8 + 0.6)
+    assert last_year["x"].iloc[0] == pytest.approx(1.0)
+
+
+@pytest.mark.skipif(not (PROC / "features.parquet").exists(), reason="run the pipeline first")
+def test_recent_odds_cover_most_games_with_sane_margins():
+    from mlb_model.odds_math import implied_prob
+    df = pd.read_parquet(PROC / "features.parquet")
+    recent = df[(df["season"] >= 2022) & (df["game_type"] == "regular")]
+    assert recent["home_close_ml"].notna().mean() > 0.95
+    over = implied_prob(recent["home_close_ml"].dropna()) + implied_prob(recent["away_close_ml"].dropna())
+    assert 1.02 < np.median(over) < 1.06

@@ -1,0 +1,7 @@
+variant,change,log_loss_selection_2015_2019,log_loss_confirmation_2020_2025,selection_change_vs_v40,adopted
+v4.0 baseline,"one-year windows, 9 features, equal season weights",0.6751270705989115,0.6749374307400157,0.0,
+Three-year player weights,Marcel 5/4/3 weights over three years,0.6746274356550603,0.674908232838165,-0.0004996349438511904,True
+Drop low-value features,"remove platoon, starter rest, bullpen workload",0.6750507520399618,0.6748277639778392,-7.631855894973949e-05,True
+Recency-weighted training 0.85,season weight 0.85 ** age,0.6751934933316652,0.6748782842374036,6.642273275370147e-05,False
+Recency-weighted training 0.70,season weight 0.70 ** age,0.6753088420846496,0.6749007617903213,0.00018177148573805813,False
+v4.1 (all adopted changes),combination of adopted changes,0.6746403680241075,0.6748132287804081,-0.0004867025748039877,

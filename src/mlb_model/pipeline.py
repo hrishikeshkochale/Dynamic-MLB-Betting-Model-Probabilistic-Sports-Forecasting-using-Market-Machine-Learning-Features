@@ -6,11 +6,12 @@
 Steps
 1. Parse Retrosheet event files -> games, plate appearances, rosters
 2. Build pre-game features (Elo, lineup, starters, bullpen)
-3. Attach and clean historical moneylines
-4. Walk-forward predictions for every season 2013-2025
-5. Compare against baselines and the closing market
-6. Learn market blend + calibration sequentially, then backtest bets
-7. Ablation, coefficients, charts and a worked example
+3. Attach and clean historical moneylines (2011-2021 SBR, 2022-2025 ESPN)
+4. Settings experiment: choose on 2015-2019, confirm on 2020-2025
+5. Walk-forward predictions for every season 2013-2025
+6. Compare against baselines and the closing market
+7. Learn market blend + calibration sequentially, then backtest bets
+8. Ablation, coefficients, charts and a worked example
 """
 
 from __future__ import annotations
@@ -22,9 +23,9 @@ import numpy as np
 import pandas as pd
 
 from . import backtest as B
-from . import config, download, features, odds, predict, report, retrosheet
+from . import config, download, experiments, features, odds, predict, report, retrosheet
 from . import model as M
-from .odds_math import devig_multiplicative, expected_value, implied_prob
+from .odds_math import devig, expected_value, implied_prob
 
 PRED_START = 2013   # first season with out-of-sample predictions (feeds calibration)
 CASE_GAME = "PHI202510060"   # 2025 NLDS Game 2, Dodgers at Phillies
@@ -41,11 +42,27 @@ def build_data() -> pd.DataFrame:
     parsed_ok = ((reg["home_runs"] == reg["home_score"]) & (reg["away_runs"] == reg["away_score"]))
     df = features.build_features(games, pa, rosters)
     df, odds_qa = odds.attach_odds(df)
-    df["p_market"] = devig_multiplicative(df["home_close_ml"], df["away_close_ml"])
+
+    # Settings experiment (needs the one-year feature set as the v4.0 baseline)
+    odds_cols = df[["game_id", "home_close_ml", "away_close_ml", "home_open_ml", "away_open_ml"]]
+    one_year = experiments.build_one_year_features(games, pa, rosters, odds_cols)
+    table, chosen, devig_table = experiments.run(df, one_year, PRED_START)
+    table.to_csv(config.REPORTS_DIR / "experiments.csv", index=False)
+    devig_table.to_csv(config.REPORTS_DIR / "devig_comparison.csv", index=False)
+    expected = {"year_weights": tuple(config.PLAYER_YEAR_WEIGHTS), "features": config.FEATURES,
+                "decay": config.TRAIN_DECAY, "devig": config.DEVIG_METHOD}
+    got = {**chosen, "year_weights": tuple(chosen["year_weights"])}
+    if got != expected:
+        print(f"WARNING: the experiment now selects {got}; config.py says {expected}. "
+              "Update config.py to match.")
+
+    df["p_market"] = devig(df["home_close_ml"].to_numpy(), df["away_close_ml"].to_numpy(),
+                           config.DEVIG_METHOD)
     overround_open = implied_prob(df["home_open_ml"]) + implied_prob(df["away_open_ml"])
     open_ok = (overround_open >= 1.0) & (overround_open <= 1.10)
-    df["p_market_open"] = np.where(open_ok, devig_multiplicative(df["home_open_ml"], df["away_open_ml"]),
-                                   np.nan)
+    p_open = devig(df["home_open_ml"].fillna(-110).to_numpy(), df["away_open_ml"].fillna(-110).to_numpy(),
+                   config.DEVIG_METHOD)
+    df["p_market_open"] = np.where(open_ok, p_open, np.nan)
     df.to_parquet(config.PROCESSED_DIR / "features.parquet")
     qa = {
         "seasons": f"{config.FIRST_SEASON}-{config.LAST_SEASON}",
@@ -71,10 +88,13 @@ def evaluate(df: pd.DataFrame) -> dict:
     for name, col in p_cols.items():
         rows.append({"sample": "All games 2015-2025", "model": name, **M.score(reg["home_win"], reg[col]),
                      "ece": M.expected_calibration_error(reg["home_win"], reg[col])})
-    for name, col in {**p_cols, "Market closing line (no-vig)": "p_market"}.items():
-        rows.append({"sample": "Games with odds 2015-2021", "model": name,
-                     **M.score(with_odds["home_win"], with_odds[col]),
-                     "ece": M.expected_calibration_error(with_odds["home_win"], with_odds[col])})
+    samples = {"Games with odds 2015-2025": with_odds,
+               "Games with odds 2015-2021 (SBR)": with_odds[with_odds["season"] <= 2021],
+               "Games with odds 2022-2025 (ESPN)": with_odds[with_odds["season"] >= 2022]}
+    for sample, part in samples.items():
+        for name, col in {**p_cols, "Market closing line (no-vig)": "p_market"}.items():
+            rows.append({"sample": sample, "model": name, **M.score(part["home_win"], part[col]),
+                         "ece": M.expected_calibration_error(part["home_win"], part[col])})
     comparison = pd.DataFrame(rows)
     comparison.to_csv(R / "model_comparison.csv", index=False)
 
@@ -114,6 +134,7 @@ def evaluate(df: pd.DataFrame) -> dict:
     # Betting at the opening line, with closing-line value. The open-time model
     # drops lineup features because lineups are usually announced after the open.
     open_feats = [f for f in config.FEATURES if f not in ("lineup_woba_diff", "platoon_adv_diff")]
+    open_feats = open_feats or ["elo_diff"]
     df["p_open_time_model"] = M.walk_forward(
         df, M.ModelSpec("open_time", open_feats, M.logistic_model), PRED_START)
     op = reg[reg["p_market_open"].notna() & reg["p_market"].notna()].copy()
@@ -189,6 +210,10 @@ def evaluate(df: pd.DataFrame) -> dict:
     summary = {
         "data_quality": json.loads((R / "data_quality.json").read_text()),
         "model_comparison": comparison.to_dict(orient="records"),
+        "experiments": pd.read_csv(R / "experiments.csv").to_dict(orient="records"),
+        "settings": {"player_year_weights": list(config.PLAYER_YEAR_WEIGHTS),
+                     "features": config.FEATURES, "train_decay": config.TRAIN_DECAY,
+                     "devig_method": config.DEVIG_METHOD},
         "blend_alpha_by_season": params[["season", "alpha"]].to_dict(orient="records"),
         "blend_scores": blend_scores,
         "opening_line_scores": open_scores,

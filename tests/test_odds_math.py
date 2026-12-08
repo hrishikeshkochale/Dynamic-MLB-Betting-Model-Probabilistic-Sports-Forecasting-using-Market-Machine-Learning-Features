@@ -47,3 +47,28 @@ def test_kelly_never_negative():
 def test_bet_profit():
     np.testing.assert_allclose(bet_profit(np.array([True, False]), np.array([-130, 110])),
                                [100 / 130, -1.0])
+
+
+from mlb_model.odds_math import decimal_to_american, devig, devig_power, devig_shin  # noqa: E402
+
+
+@pytest.mark.parametrize("method", ["multiplicative", "power", "shin"])
+def test_devig_methods_are_symmetric_and_fair_on_even_lines(method):
+    assert devig(-110, -110, method) == pytest.approx(0.5)
+    assert devig(-150, 130, method) + devig(130, -150, method) == pytest.approx(1.0)
+
+
+def test_power_and_shin_give_favourites_more_than_multiplicative():
+    mult = devig(-250, 205, "multiplicative")
+    assert devig_power(-250, 205) > mult
+    assert devig_shin(-250, 205) > mult
+
+
+def test_vectorised_devig_matches_scalar():
+    home, away = np.array([-130, -250, 109]), np.array([110, 205, -132])
+    np.testing.assert_allclose(devig_shin(home, away), [devig_shin(h, a) for h, a in zip(home, away)])
+
+
+def test_decimal_to_american_round_trip():
+    odds = np.array([-250, -130, 100, 110, 205])
+    np.testing.assert_allclose(decimal_to_american(american_to_decimal(odds)), odds)

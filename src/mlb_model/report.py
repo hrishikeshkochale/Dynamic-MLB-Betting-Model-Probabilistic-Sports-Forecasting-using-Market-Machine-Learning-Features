@@ -75,8 +75,8 @@ def reliability(y, p_model, p_market) -> None:
     ax.set_ylim(0.2, 0.85)
     ax.set_xlabel("Predicted home win probability")
     ax.set_ylabel("Actual home win rate")
-    ax.set_title("Calibration, 2015 to 2021", pad=18)
-    _finish(fig, ax, "calibration.png", "Bins with at least 100 games")
+    ax.set_title("Calibration, 2015 to 2025", pad=18)
+    _finish(fig, ax, "calibration.png", "Games with closing odds, bins with at least 100 games")
 
 
 def cumulative_units(curves: dict[str, pd.DataFrame]) -> None:
@@ -85,15 +85,16 @@ def cumulative_units(curves: dict[str, pd.DataFrame]) -> None:
         y = bets["profit"].cumsum().to_numpy()
         x = np.arange(1, len(y) + 1)
         ax.plot(x, y, color=color, linewidth=1.5)
-        ax.annotate(f"{label}: {y[-1]:+.0f} units", (x[-1], y[-1]), xytext=(6, 0),
+        dy = 10 if abs(y[-1]) < 25 else 0  # lift a label that would sit on the zero line
+        ax.annotate(f"{label}: {y[-1]:+.0f} units", (x[-1], y[-1]), xytext=(6, dy),
                     textcoords="offset points", color=INK, va="center", fontsize=9)
     ax.axhline(0, color=INK_2, linewidth=1)
     ax.set_xlabel("Bets placed (in date order)")
     ax.set_ylabel("Cumulative profit (units, 1 unit per bet)")
-    ax.set_title("Flat-stake backtest, 2015 to 2021", pad=18)
+    ax.set_title("Flat-stake backtest, 2015 to 2025", pad=18)
     longest = max(len(b) for b in curves.values())
     ax.set_xlim(0, longest * 1.32)
-    _finish(fig, ax, "backtest_units.png", "Bets with model EV above 2% at the quoted price")
+    _finish(fig, ax, "backtest_units.png", "Model-only bets with EV above 2% at the quoted price; opening lines exist for 2015-2021 and 2024-2025")
 
 
 def coefficients(coefs: pd.Series) -> None:

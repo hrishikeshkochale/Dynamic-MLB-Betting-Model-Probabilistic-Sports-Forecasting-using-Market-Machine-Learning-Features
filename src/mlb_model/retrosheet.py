@@ -200,7 +200,9 @@ def parse_rosters(season_dir: Path) -> pd.DataFrame:
         for line in ros.read_text(encoding="latin-1").splitlines():
             parts = line.split(",")
             if len(parts) >= 7:
-                rows.append({"player_id": parts[0], "bats": parts[3], "throws": parts[4]})
+                rows.append({"player_id": parts[0], "name": f"{parts[2]} {parts[1]}",
+                             "bats": parts[3], "throws": parts[4], "team": parts[5],
+                             "season": int(season_dir.name)})
     return pd.DataFrame(rows).drop_duplicates("player_id")
 
 
