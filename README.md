@@ -52,7 +52,7 @@ is 0.012, from Elo to this model 0.004, and from this model to the market 0.003.
 5. **The opening line is softer, but the edge there is an information-timing
    effect.** Against opening lines the full model shows ROI +0.8% (interval
    -1.8% to +3.3%). A version restricted to information available at the open
-   (no confirmed lineups) loses -0.7% and gets worse prices than the close
+   (no confirmed lineups) returns -0.7% and gets worse prices than the close
    (closing-line value -1.1%). The apparent edge comes from lineup news that
    the market had not priced yet.
 
@@ -244,7 +244,7 @@ cd Dynamic-MLB-Betting-Model-Probabilistic-Sports-Forecasting-using-Market-Machi
 python -m venv .venv && source .venv/bin/activate
 pip install -e ".[dev]"
 
-python -m mlb_model.pipeline --download   # about 250 MB download, then about 1 minute
+python -m mlb_model.pipeline --download   # about 240 MB download, then about 1 minute
 pytest                                     # 48 tests, including the leakage test
 python -m mlb_model.predict PHI202510060 --home-odds 109 --away-odds -132
 ```
