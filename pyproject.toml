@@ -7,6 +7,7 @@ name = "mlb-model"
 version = "4.0.0"
 description = "Leakage-free, market-aware MLB moneyline forecasting on real Retrosheet and closing-odds data"
 authors = [{ name = "Hrishikesh Kochale" }]
+license = { text = "MIT" }
 requires-python = ">=3.10"
 dependencies = [
     "numpy>=1.26",

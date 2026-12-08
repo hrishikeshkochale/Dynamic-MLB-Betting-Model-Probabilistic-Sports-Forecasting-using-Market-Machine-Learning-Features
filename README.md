@@ -364,3 +364,7 @@ FinnedAI/sportsbookreview-scraper project (MIT license). Lines for 2022 to
 project. Raw data is downloaded at run time and not stored in this repository.
 
 *Author: Hrishikesh Kochale*
+
+## License
+
+Code: MIT (see `LICENSE`). The data sources above keep their own terms.
