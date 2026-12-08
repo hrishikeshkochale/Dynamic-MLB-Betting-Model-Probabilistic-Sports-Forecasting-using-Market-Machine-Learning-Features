@@ -1,0 +1,13 @@
+{
+  "seasons": "2010-2025",
+  "games_parsed": 37960,
+  "plate_appearances_parsed": 2875337,
+  "regular_season_score_reconstruction_match": 0.999276972926653,
+  "odds": {
+    "regular_and_post_games_in_odds_seasons": 25608,
+    "games_matched_both_teams": 23213,
+    "dropped_unrealistic_margin": 34,
+    "games_with_valid_closing_odds": 23179,
+    "median_overround": 1.0257440016476163
+  }
+}
