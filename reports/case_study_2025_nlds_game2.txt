@@ -1,0 +1,26 @@
+LAN @ PHI  2025-10-06  (PHI202510060)
+Starters: snelb001 (away) vs luzaj001 (home)
+Model trained on regular seasons 2011 to 2025
+
+Contribution to home log-odds (positive favours the home team):
+  Baseline: average matchup at home             +0.136
+  Starting pitcher K-BB%                        +0.058
+  Bullpen quality, last 40 games                -0.057
+  Starting lineup quality (wOBA)                +0.030
+  Starter days of rest                          -0.028
+  Team strength (Elo, incl. home field)         -0.024
+  Starter depth (batters faced per start)       +0.011
+  Starting pitcher FIP-type rate                +0.002
+  Bullpen workload, last 3 days                 +0.000
+  Platoon advantage vs opposing starter         -0.000
+
+Model: home 53.2%  away 46.8%
+Market (no-vig): home 45.7%  away 54.3%
+EV per $1: home +0.112  away -0.177
+Model-only decision: Bet home (2.5% of bankroll)
+Actual result: LAN 4, PHI 3
+
+Production rule (blend weight alpha = 0.00, learned on 16362 earlier games, then calibrated):
+Final: home 45.0%  away 55.0%
+EV per $1: home -0.060  away -0.033
+Decision: No bet
