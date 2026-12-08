@@ -1,13 +1,24 @@
 {
-  "seasons": "2010-2025",
-  "games_parsed": 37960,
-  "plate_appearances_parsed": 2875337,
-  "regular_season_score_reconstruction_match": 0.999276972926653,
+  "seasons": "2008-2025",
+  "games_parsed": 42880,
+  "plate_appearances_parsed": 3254827,
+  "regular_season_score_reconstruction_match": 0.99924172412976,
   "odds": {
-    "regular_and_post_games_in_odds_seasons": 25608,
-    "games_matched_both_teams": 23213,
-    "dropped_unrealistic_margin": 34,
-    "games_with_valid_closing_odds": 23179,
-    "median_overround": 1.0257440016476163
+    "2011_2021": {
+      "source": "SportsBookReview archive",
+      "games_in_seasons": 25608,
+      "games_matched": 23213,
+      "dropped_unrealistic_margin": 34,
+      "games_with_valid_closing_odds": 23179,
+      "median_overround": 1.0257440016476163
+    },
+    "2022_2025": {
+      "source": "ESPN odds API (median across books)",
+      "games_in_seasons": 9890,
+      "games_matched": 9696,
+      "dropped_unrealistic_margin": 5,
+      "games_with_valid_closing_odds": 9691,
+      "median_overround": 1.0414904355134116
+    }
   }
 }

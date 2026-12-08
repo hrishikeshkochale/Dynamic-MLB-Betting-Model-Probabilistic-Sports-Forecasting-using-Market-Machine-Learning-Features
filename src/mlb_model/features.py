@@ -24,6 +24,27 @@ PA_SLOT_WEIGHTS = PA_SLOT_WEIGHTS / PA_SLOT_WEIGHTS.sum()  # expected PA share b
 # ---------------------------------------------------------------------------
 # Generic helper: trailing-window sums for (entity, date) queries
 # ---------------------------------------------------------------------------
+def _cumulative_at(daily: pd.DataFrame, queries: pd.DataFrame, key: str, cols: list[str],
+                   offsets: list[int]) -> list[np.ndarray]:
+    """Running totals of `cols` per entity as of (query_date - offset) for each offset."""
+    daily = daily.sort_values([key, "date"]).copy()
+    cum = daily.groupby(key)[cols].cumsum()
+    cum.columns = [f"cum_{c}" for c in cols]
+    cum = pd.concat([daily[[key, "date"]], cum], axis=1)
+    right = cum.rename(columns={"date": "lookup"}).sort_values("lookup")
+
+    q = queries[[key, "date"]].copy()
+    q["_row"] = np.arange(len(q))
+    out = []
+    for offset in offsets:
+        left = q.assign(lookup=q["date"] - pd.Timedelta(days=offset))
+        left = left.dropna(subset=[key]).sort_values("lookup")
+        m = pd.merge_asof(left, right, on="lookup", by=key, direction="backward")
+        out.append(m.set_index("_row").reindex(q["_row"])[[f"cum_{c}" for c in cols]]
+                   .fillna(0.0).to_numpy())
+    return out
+
+
 def trailing_sum(daily: pd.DataFrame, queries: pd.DataFrame, key: str, cols: list[str],
                  window_days: int) -> pd.DataFrame:
     """Sum `cols` for each entity over [query_date - window_days, query_date - 1].
@@ -31,25 +52,25 @@ def trailing_sum(daily: pd.DataFrame, queries: pd.DataFrame, key: str, cols: lis
     daily:   one row per (key, date) with the stat columns
     queries: rows with columns [key, "date"]; returned frame is aligned to it
     """
-    daily = daily.sort_values([key, "date"]).copy()
-    cum = daily.groupby(key)[cols].cumsum()
-    cum.columns = [f"cum_{c}" for c in cols]
-    cum = pd.concat([daily[[key, "date"]], cum], axis=1)
+    upper, lower = _cumulative_at(daily, queries, key, cols, [1, window_days + 1])
+    return pd.DataFrame(upper - lower, columns=cols, index=queries.index)
 
-    q = queries[[key, "date"]].copy()
-    q["_row"] = np.arange(len(q))
 
-    def asof(offset_days: int) -> pd.DataFrame:
-        left = q.assign(lookup=q["date"] - pd.Timedelta(days=offset_days))
-        left = left.dropna(subset=[key]).sort_values("lookup")
-        right = cum.rename(columns={"date": "lookup"}).sort_values("lookup")
-        m = pd.merge_asof(left, right, on="lookup", by=key, direction="backward")
-        return m.set_index("_row").reindex(q["_row"])[[f"cum_{c}" for c in cols]].fillna(0.0)
+def weighted_trailing_sum(daily: pd.DataFrame, queries: pd.DataFrame, key: str,
+                          cols: list[str], year_weights=None) -> tuple[pd.DataFrame, pd.DataFrame]:
+    """Marcel-style weighted sums over the last three 365-day years.
 
-    upper = asof(1)
-    lower = asof(window_days + 1)
-    out = upper.values - lower.values
-    return pd.DataFrame(out, columns=cols, index=queries.index)
+    Year 1 is the 365 days before the game, year 2 the 365 before that, and so
+    on. Returns (weighted sums, year-1 sums).
+    """
+    year_weights = config.PLAYER_YEAR_WEIGHTS if year_weights is None else year_weights
+    n = len(year_weights)
+    offsets = [1 + 365 * i for i in range(n + 1)]
+    cums = _cumulative_at(daily, queries, key, cols, offsets)
+    years = [cums[i] - cums[i + 1] for i in range(n)]
+    weighted = sum(w * y for w, y in zip(year_weights, years))
+    return (pd.DataFrame(weighted, columns=cols, index=queries.index),
+            pd.DataFrame(years[0], columns=cols, index=queries.index))
 
 
 def shrink(numerator, denominator, prior_rate, k):
@@ -119,7 +140,7 @@ def league_rates(pa: pd.DataFrame) -> pd.DataFrame:
 # ---------------------------------------------------------------------------
 # Feature blocks
 # ---------------------------------------------------------------------------
-def starting_pitcher_features(games, pa, priors):
+def starting_pitcher_features(games, pa, priors, year_weights=None):
     daily = pa.groupby(["pitcher", "date"])[["BF", "K", "BB", "HBP", "HR", "fip_pts"]].sum()
     starts = (pa[pa["sp_flag"]].groupby(["pitcher", "date"])
               .agg(sp_bf=("BF", "sum"), starts=("game_id", "nunique")))
@@ -128,16 +149,16 @@ def starting_pitcher_features(games, pa, priors):
     out = {}
     for side in ("home", "away"):
         q = games[[f"{side}_sp", "date", "season"]].rename(columns={f"{side}_sp": "pitcher"})
-        s = trailing_sum(daily, q, "pitcher",
-                         ["BF", "K", "BB", "HR", "fip_pts", "sp_bf", "starts"],
-                         config.ROLLING_DAYS)
+        s, last_year = weighted_trailing_sum(
+            daily, q, "pitcher", ["BF", "K", "BB", "HR", "fip_pts", "sp_bf", "starts"], year_weights)
         prior = priors.reindex(q["season"]).set_index(q.index)
         out[f"{side}_sp_fip"] = shrink(s["fip_pts"], s["BF"], prior["fip_per_bf"],
                                        config.SP_SHRINK_BF)
         out[f"{side}_sp_kbb"] = shrink(s["K"] - s["BB"], s["BF"], prior["kbb_per_bf"],
                                        config.SP_SHRINK_BF)
         out[f"{side}_sp_depth"] = shrink(s["sp_bf"], s["starts"], 22.0, 5)
-        out[f"{side}_sp_bf_365"] = s["BF"]
+        out[f"{side}_sp_bf_365"] = last_year["BF"]
+        out[f"{side}_sp_bf_weighted"] = s["BF"]
 
         # Days since the pitcher's last appearance, capped (debut = cap).
         apps = daily[["pitcher", "date"]].rename(columns={"date": "last_app"}).sort_values("last_app")
@@ -151,7 +172,7 @@ def starting_pitcher_features(games, pa, priors):
     return pd.DataFrame(out, index=games.index)
 
 
-def lineup_features(games, pa, rosters, priors):
+def lineup_features(games, pa, rosters, priors, year_weights=None):
     daily = (pa.groupby(["batter", "date"])[["woba_num", "woba_den"]].sum().reset_index())
     hand = rosters.set_index("player_id")
     out = {}
@@ -161,7 +182,7 @@ def lineup_features(games, pa, rosters, priors):
         q = pd.DataFrame({"batter": lineups.ravel(),
                           "date": np.repeat(games["date"].values, 9),
                           "season": np.repeat(games["season"].values, 9)})
-        s = trailing_sum(daily, q, "batter", ["woba_num", "woba_den"], config.ROLLING_DAYS)
+        s, _ = weighted_trailing_sum(daily, q, "batter", ["woba_num", "woba_den"], year_weights)
         prior = priors["woba"].reindex(q["season"]).values
         w = shrink(s["woba_num"].values, s["woba_den"].values, prior, config.BATTER_SHRINK_PA)
         lineup_woba[side] = (w.reshape(-1, 9) * PA_SLOT_WEIGHTS).sum(axis=1)
@@ -215,7 +236,9 @@ def bullpen_features(games, pa, priors, n_games: int = 40):
 # ---------------------------------------------------------------------------
 # Assemble
 # ---------------------------------------------------------------------------
-def build_features(games: pd.DataFrame, pa: pd.DataFrame, rosters: pd.DataFrame) -> pd.DataFrame:
+def build_features(games: pd.DataFrame, pa: pd.DataFrame, rosters: pd.DataFrame,
+                   year_weights=None) -> pd.DataFrame:
+    """All pre-game features. `year_weights` overrides config.PLAYER_YEAR_WEIGHTS."""
     games = games.sort_values(["date", "game_id"]).reset_index(drop=True)
     pa = prepare_pa(pa)
     priors = league_rates(pa)
@@ -223,8 +246,8 @@ def build_features(games: pd.DataFrame, pa: pd.DataFrame, rosters: pd.DataFrame)
     blocks = [
         games,
         elo_ratings(games),
-        starting_pitcher_features(games, pa, priors),
-        lineup_features(games, pa, rosters, priors),
+        starting_pitcher_features(games, pa, priors, year_weights),
+        lineup_features(games, pa, rosters, priors, year_weights),
         bullpen_features(games, pa, priors),
     ]
     df = pd.concat(blocks, axis=1)

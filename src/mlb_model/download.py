@@ -3,6 +3,8 @@
 * Retrosheet event files, rosters and game logs (Chadwick Bureau mirror)
 * Historical MLB opening/closing moneylines, 2011-2021 (SportsBookReview
   archive, as packaged by the FinnedAI/sportsbookreview-scraper project)
+* Sportsbook moneylines 2022-2025 from ESPN's odds API (as published in the
+  JMerchen/mlb_metrics repository)
 
 Usage:
     python -m mlb_model.download            # all seasons in config
@@ -73,7 +75,11 @@ def download_retrosheet(first: int, last: int) -> None:
 
 def download_odds() -> None:
     status = _fetch(config.ODDS_URL, config.ODDS_DIR / "mlb_archive_10Y.json")
-    print(f"Odds archive: {status}")
+    print(f"Odds archive 2011-2021: {status}")
+    for season in config.ESPN_ODDS_SEASONS:
+        status = _fetch(config.ESPN_ODDS_URL.format(season=season),
+                        config.ODDS_DIR / f"espn_mlb_odds_{season}.parquet")
+        print(f"Odds {season}: {status}")
 
 
 def main(argv: list[str]) -> None:

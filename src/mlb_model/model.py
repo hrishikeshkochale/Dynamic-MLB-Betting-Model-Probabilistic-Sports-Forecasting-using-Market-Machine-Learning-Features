@@ -55,13 +55,23 @@ class ModelSpec:
     name: str
     features: list[str]
     factory: Callable
+    decay: float = 1.0   # training weight per season of age: decay ** (S - 1 - season)
+
+
+def _fit(model, X, y, weights):
+    """Fit with per-row sample weights, also when the model is a Pipeline."""
+    if weights is None:
+        return model.fit(X, y)
+    if hasattr(model, "steps"):
+        return model.fit(X, y, **{f"{model.steps[-1][0]}__sample_weight": weights})
+    return model.fit(X, y, sample_weight=weights)
 
 
 MODEL_SPECS = [
     ModelSpec("home_field_only", [], None),
     ModelSpec("elo_only", ["elo_diff"], logistic_model),
-    ModelSpec("logistic_full", config.FEATURES, logistic_model),
-    ModelSpec("gbm_full", config.FEATURES, gbm_model),
+    ModelSpec("logistic_full", config.FEATURES, logistic_model, config.TRAIN_DECAY),
+    ModelSpec("gbm_full", config.FEATURES, gbm_model, config.TRAIN_DECAY),
 ]
 
 
@@ -78,17 +88,23 @@ def walk_forward(df: pd.DataFrame, spec: ModelSpec, first_pred_season: int) -> p
             preds.loc[test.index] = train["home_win"].mean()
             continue
         model = spec.factory()
-        model.fit(train[spec.features], train["home_win"])
+        weights = None
+        if spec.decay != 1.0:
+            weights = spec.decay ** (season - 1 - train["season"]).to_numpy()
+        _fit(model, train[spec.features], train["home_win"], weights)
         preds.loc[test.index] = model.predict_proba(test[spec.features])[:, 1]
     return preds
 
 
 def fit_final_model(df: pd.DataFrame, last_train_season: int):
-    """Logistic model trained on every regular season up to `last_train_season`."""
+    """The production model trained on every regular season up to `last_train_season`."""
     reg = df[(df["game_type"] == "regular") & (df["season"] >= config.FIRST_MODEL_SEASON)
              & (df["season"] <= last_train_season)]
     model = logistic_model()
-    model.fit(reg[config.FEATURES], reg["home_win"])
+    weights = None
+    if config.TRAIN_DECAY != 1.0:
+        weights = config.TRAIN_DECAY ** (last_train_season - reg["season"]).to_numpy()
+    _fit(model, reg[config.FEATURES], reg["home_win"], weights)
     return model
 
 
